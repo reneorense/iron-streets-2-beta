@@ -17,6 +17,7 @@ var joy = Vector2.ZERO
 var stick: Control
 var knob: ColorRect
 var joy_id = -1
+var touch_buttons: Dictionary = {}
 var wave = 0
 var score = 0
 var hp = 100.0
@@ -613,6 +614,7 @@ func make_ui():
 		b.add_theme_font_size_override("font_size",16)
 		b.focus_mode=Control.FOCUS_NONE
 		var name: String=data[1]
+		touch_buttons[name]=b
 		b.button_down.connect(func(): request(name))
 	start_button=Button.new()
 	ui.add_child(start_button)
@@ -631,6 +633,31 @@ func make_ui():
 	caption.add_theme_font_size_override("font_size",12)
 	audio=AudioStreamPlayer.new()
 	add_child(audio)
+
+func _input(event):
+	# Explicit independent touch routing: movement and attack may use different fingers.
+	if not is_instance_valid(stick):
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if joy_id==-1 and stick.get_global_rect().has_point(event.position):
+				joy_id=event.index
+				set_joy(event.position-stick.global_position)
+				get_viewport().set_input_as_handled()
+				return
+			for name in touch_buttons:
+				if touch_buttons[name].get_global_rect().has_point(event.position):
+					request(name)
+					get_viewport().set_input_as_handled()
+					return
+		elif event.index==joy_id:
+			joy_id=-1
+			joy=Vector2.ZERO
+			knob.position=Vector2(62,62)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag and event.index==joy_id:
+		set_joy(event.position-stick.global_position)
+		get_viewport().set_input_as_handled()
 
 func stick_event(event):
 	if event is InputEventScreenTouch:
