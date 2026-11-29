@@ -252,7 +252,7 @@ func pose(f: Dictionary, distance: float, dt: float):
 		f.arms[i].rotation=Vector3(-0.52-swing*0.35,0,sign_i*-0.12)
 		f.elbows[i].rotation.x=-1.15+swing*0.18
 	if f.action!="":
-		var p=1.0-f.timer/maxf(f.duration,0.001)
+		var p=clampf(1.0-f.timer/maxf(f.duration,0.001),0.0,1.0)
 		var drive=sin(clampf((p-0.16)/0.69,0,1)*PI)
 		var coil=sin(clampf(p/0.22,0,1)*PI)
 		if f.action=="punch" or f.action=="enemy":
@@ -403,7 +403,7 @@ func reset_game():
 			box(p,Vector3(0,yy,0.403),Vector3(0.8,0.11,0.04),Color("#514a3d"))
 		props.append({"node":p})
 	spawn_wave()
-	camera.position=player.root.position+Vector3(8,8,-10)
+	camera.position=player.root.position+Vector3(8,8,10)
 	camera.look_at(player.root.position+Vector3(0,0.8,0))
 	start_button.hide()
 
@@ -520,12 +520,12 @@ func _physics_process(dt):
 				spawn_wave()
 	if hp<=0:
 		finish(false)
-	var target: Vector3=player.root.position+Vector3(8,8,-10)
+	var target: Vector3=player.root.position+Vector3(8,8,10)
 	camera.position=camera.position.lerp(target,1-exp(-dt*6))
 	# Do not rotate the camera during tracking.
 	health.value=hp
 	energy.value=sp
-	hud.text="DOWNTOWN STREETS   •   STAGE 01   /   WAVE %d–4   /   SCORE %06d"%[wave+1,score]
+	hud.text="DOWNTOWN STREETS   •   STAGE 01   /   WAVE %d/4   /   SCORE %06d"%[wave+1,score]
 
 func finish(win: bool):
 	done=true
