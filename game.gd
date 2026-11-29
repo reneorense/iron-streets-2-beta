@@ -688,7 +688,7 @@ func run_smoke():
 	assert(enemies.size()==3)
 	assert(camera.projection==Camera3D.PROJECTION_ORTHOGONAL)
 	assert(absf(route(24)+5.0)<0.001)
-	assert(road_limit(Vector3(-4,0,99)).x==0.7)
+	assert(is_equal_approx(road_limit(Vector3(-4,0,99)).x, 0.7))
 	var e=enemies[0]
 	var before=e.hp
 	damage_enemy(e,10,Vector3.RIGHT)
